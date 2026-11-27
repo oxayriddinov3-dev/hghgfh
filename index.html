@@ -2,457 +2,258 @@
 <html lang="uz">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Tug‘ilgan Kun Bilan Tabrik!</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sokin Tilaklar</title>
   <style>
     :root {
-      --bg1: #0b1021;
-      --bg2: #19244b;
-      --card: rgba(18, 27, 56, 0.85);
-      --line: rgba(148, 163, 184, 0.25);
-      --txt: #f8fafc;
-      --muted: #cbd5e1;
-      --accent: #fbbf24;
-      --accent2: #38bdf8;
-      --ok: #34d399;
+      --bg-1: #090d1e;
+      --bg-2: #121c38;
+      --accent: #7ce8c8;
+      --accent-2: #8fa6ff;
+      --text: #f3f6ff;
+      --muted: #a6b4d4;
+      --card: rgba(18, 28, 56, 0.72);
+      --border: rgba(143, 166, 255, 0.22);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      color: var(--txt);
-      background: radial-gradient(circle at 20% 15%, #2b3a78 0%, transparent 45%),
-                  radial-gradient(circle at 85% 20%, #0f4c5c 0%, transparent 40%),
-                  linear-gradient(160deg, var(--bg1), var(--bg2));
       display: grid;
       place-items: center;
-      padding: 20px;
-      overflow-x: hidden;
+      padding: 24px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 20%, rgba(124, 232, 200, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 30%, rgba(143, 166, 255, 0.16), transparent 50%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      overflow: hidden;
     }
 
-    canvas#confetti {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .app {
-      position: relative;
-      z-index: 2;
-      width: min(920px, 100%);
-      display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      gap: 20px;
-    }
-
-    @media (max-width: 780px) {
-      .app { grid-template-columns: 1fr; }
-    }
-
-    .panel {
+    .card {
+      width: min(680px, 100%);
       background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      padding: 22px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 28px;
       backdrop-filter: blur(14px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
-
-    h1, h2 { margin: 0 0 10px; }
-    .sub { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
-
-    label {
-      display: block;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    input, textarea, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: rgba(9, 14, 30, 0.8);
-      color: var(--txt);
-      font: inherit;
-      margin-bottom: 14px;
-    }
-
-    textarea { min-height: 92px; resize: vertical; }
-
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 4px;
-    }
-
-    button {
-      cursor: pointer;
-      border: 0;
-      border-radius: 12px;
-      padding: 10px 15px;
-      font-weight: 700;
-      font: inherit;
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-
-    button:hover { transform: translateY(-1px); filter: brightness(1.08); }
-
-    .btn-gold {
-      background: linear-gradient(135deg, #fbbf24, #f59e0b);
-      color: #1e1300;
-    }
-
-    .btn-blue {
-      background: linear-gradient(135deg, #38bdf8, #6366f1);
-      color: #fff;
-    }
-
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--txt);
-      border: 1px solid var(--line);
-    }
-
-    .greeting-card {
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
       text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 410px;
-      position: relative;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(251, 191, 36, 0.16);
-      color: var(--accent);
-      font-weight: 700;
-      font-size: 12px;
-      margin-bottom: 10px;
-    }
-
-    .name-title {
-      font-size: clamp(26px, 4vw, 38px);
-      line-height: 1.15;
-      margin: 6px 0 10px;
-      background: linear-gradient(90deg, #fde68a, #38bdf8, #34d399);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .wish-text {
-      color: var(--txt);
-      font-size: 16px;
-      line-height: 1.6;
-      max-width: 44ch;
-      margin: 0 0 22px;
-      white-space: pre-line;
-    }
-
-    /* Tort va shamcha */
-    .cake-wrap {
-      position: relative;
-      width: 170px;
-      height: 125px;
-      margin: 6px auto 18px;
-    }
-
-    .candle {
-      position: absolute;
-      top: 4px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 14px;
-      height: 36px;
-      border-radius: 6px;
-      background: repeating-linear-gradient(
-        45deg,
-        #f43f5e,
-        #f43f5e 6px,
-        #fff 6px,
-        #fff 12px
-      );
-    }
-
-    .flame {
-      position: absolute;
-      top: -18px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 14px;
-      height: 22px;
-      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-      background: radial-gradient(circle at 50% 70%, #fff 15%, #fbbf24 55%, #f97316 100%);
-      box-shadow: 0 0 18px #fbbf24;
-      animation: flicker 0.35s infinite alternate;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-    }
-
-    .flame.off {
-      opacity: 0;
-      transform: translateX(-50%) scale(0.2);
-      animation: none;
-    }
-
-    @keyframes flicker {
-      from { transform: translateX(-50%) scale(1) rotate(-3deg); }
-      to { transform: translateX(-50%) scale(1.08) rotate(3deg); }
-    }
-
-    .layer-top {
-      position: absolute;
-      bottom: 42px;
-      left: 15px;
-      right: 15px;
-      height: 34px;
-      border-radius: 12px 12px 6px 6px;
-      background: linear-gradient(90deg, #ec4899, #f472b6);
-    }
-
-    .layer-bottom {
-      position: absolute;
-      bottom: 10px;
-      left: 5px;
-      right: 5px;
-      height: 36px;
-      border-radius: 10px 10px 14px 14px;
-      background: linear-gradient(90deg, #7c3aed, #6366f1);
-    }
-
-    .plate {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 10px;
-      border-radius: 999px;
-      background: #e2e8f0;
     }
 
     .status {
       font-size: 13px;
-      color: var(--ok);
+      letter-spacing: 0.4px;
+      color: var(--accent);
+      margin-bottom: 18px;
       min-height: 20px;
-      margin-top: 10px;
+    }
+
+    .wish-box {
+      min-height: 130px;
+      display: grid;
+      place-items: center;
+      padding: 16px 10px;
+      font-size: clamp(20px, 3.2vw, 28px);
+      line-height: 1.55;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.1em;
+      margin-left: 4px;
+      vertical-align: -0.15em;
+      background: var(--accent);
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .controls {
+      margin-top: 26px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #091022;
+      border: none;
     }
   </style>
 </head>
 <body>
-  <canvas id="confetti"></canvas>
+  <main class="card">
+    <div class="status" id="statusText">Sokin muhit tayyorlanmoqda... 3 soniyadan so‘ng tilaklar boshlanadi.</div>
 
-  <main class="app">
-    <section class="panel">
-      <h2>Tabrikni sozlash</h2>
-      <p class="sub">Ma’lumotlarni kiriting — tabrik kartasi darhol yangilanadi.</p>
-
-      <label for="inpName">Tug‘ilgan kun egasining ismi</label>
-      <input id="inpName" type="text" value="Aziza" placeholder="Masalan: Aziza" />
-
-      <div class="row">
-        <div>
-          <label for="inpAge">Yoshi (ixtiyoriy)</label>
-          <input id="inpAge" type="number" min="1" max="120" value="20" placeholder="20" />
-        </div>
-        <div>
-          <label for="selRole">Kimdan</label>
-          <select id="selRole">
-            <option value="Do‘stingizdan">Do‘stingizdan</option>
-            <option value="Oilangizdan">Oilangizdan</option>
-            <option value="Jamoangizdan">Jamoangizdan</option>
-            <option value="Chin qalbdan">Chin qalbdan</option>
-          </select>
-        </div>
+    <div class="wish-box" aria-live="polite">
+      <div>
+        <span id="wishText"></span><span class="cursor" id="cursor"></span>
       </div>
+    </div>
 
-      <label for="inpWish">Tabrik matni</label>
-      <textarea id="inpWish">Sizga mustahkam sog‘lik, ulkan baxt, yangi marralar va har bir kuningiz quvonchga to‘la bo‘lishini tilayman!</textarea>
-
-      <div class="btns">
-        <button class="btn-gold" id="btnCelebrate" type="button">🎉 Konfetti va musiqa</button>
-        <button class="btn-blue" id="btnCopy" type="button">📋 Matnni nusxalash</button>
-        <button class="btn-ghost" id="btnFlame" type="button">🕯️ Shamni yoqish / o‘chirish</button>
-      </div>
-      <div class="status" id="statusMsg"></div>
-    </section>
-
-    <section class="panel greeting-card">
-      <div class="badge" id="outBadge">🎂 TUG‘ILGAN KUN MUBORAK • Do‘stingizdan</div>
-
-      <div class="cake-wrap" title="Shamchani bosib ko‘ring">
-        <div class="flame" id="flame"></div>
-        <div class="candle"></div>
-        <div class="layer-top"></div>
-        <div class="layer-bottom"></div>
-        <div class="plate"></div>
-      </div>
-
-      <h1 class="name-title" id="outTitle">Tabriklaymiz, Aziza!</h1>
-      <p class="wish-text" id="outWish">Sizga mustahkam sog‘lik, ulkan baxt, yangi marralar va har bir kuningiz quvonchga to‘la bo‘lishini tilayman!</p>
-
-      <button class="btn-gold" id="btnBlow" type="button">💨 Tilak tilab shamni puflash</button>
-    </section>
+    <div class="controls">
+      <button class="primary" id="musicBtn" onclick="toggleMusic()">🎵 Sokin musiqani yoqish</button>
+      <button onclick="nextWishNow()">✨ Keyingi tilak</button>
+    </div>
   </main>
 
   <script>
-    const inpName = document.getElementById("inpName");
-    const inpAge = document.getElementById("inpAge");
-    const selRole = document.getElementById("selRole");
-    const inpWish = document.getElementById("inpWish");
+    const wishes = [
+      "Qalbingizda hamisha tinchlik, yuzingizda esa samimiy tabassum hukm sursin.",
+      "Bugungi har bir daqiqangiz sokinlik, baraka va yorug‘ umidlarga to‘la bo‘lsin.",
+      "Charchoqlar o‘rnini yengillik, tashvishlar o‘rnini esa xotirjamlik egallasin.",
+      "Eng ezgu niyatlaringiz eng chiroyli va kutilmagan tarzda ro‘yobga chiqsin."
+    ];
 
-    const outBadge = document.getElementById("outBadge");
-    const outTitle = document.getElementById("outTitle");
-    const outWish = document.getElementById("outWish");
-    const flame = document.getElementById("flame");
-    const statusMsg = document.getElementById("statusMsg");
+    const wishEl = document.getElementById("wishText");
+    const statusEl = document.getElementById("statusText");
+    const musicBtn = document.getElementById("musicBtn");
 
-    const canvas = document.getElementById("confetti");
-    const ctx = canvas.getContext("2d");
-    let pieces = [];
-    let animId = null;
+    let wishIndex = 0;
+    let charIndex = 0;
+    let typeTimer = null;
+    let nextWishTimer = null;
 
-    function updateCard() {
-      const name = inpName.value.trim() || "Do‘stim";
-      const age = inpAge.value.trim();
-      const role = selRole.value;
-      const wish = inpWish.value.trim() || "Tug‘ilgan kuningiz bilan tabriklayman!";
-
-      outBadge.textContent = age
-        ? `🎂 ${age} YOSHINGIZ MUBORAK • ${role}`
-        : `🎂 TUG‘ILGAN KUN MUBORAK • ${role}`;
-      outTitle.textContent = `Tabriklaymiz, ${name}!`;
-      outWish.textContent = wish;
-    }
-
-    [inpName, inpAge, selRole, inpWish].forEach(el => {
-      el.addEventListener("input", updateCard);
-    });
-
-    function resizeCanvas() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    }
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
-
-    function launchConfetti(count = 130) {
-      const colors = ["#fbbf24", "#38bdf8", "#34d399", "#f472b6", "#a78bfa", "#fb7185"];
-      for (let i = 0; i < count; i++) {
-        pieces.push({
-          x: Math.random() * canvas.width,
-          y: -20 - Math.random() * 120,
-          w: 7 + Math.random() * 7,
-          h: 5 + Math.random() * 6,
-          vx: (Math.random() - 0.5) * 3.5,
-          vy: 2.2 + Math.random() * 4,
-          rot: Math.random() * Math.PI * 2,
-          vr: (Math.random() - 0.5) * 0.18,
-          color: colors[Math.floor(Math.random() * colors.length)]
-        });
-      }
-      if (!animId) drawConfetti();
-    }
-
-    function drawConfetti() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      pieces.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.rot += p.vr;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-        ctx.restore();
-      });
-      pieces = pieces.filter(p => p.y < canvas.height + 30);
-      if (pieces.length > 0) {
-        animId = requestAnimationFrame(drawConfetti);
+    // 3 soniyadan keyin tilaklar yozila boshlaydi
+    let countdown = 3;
+    const countInterval = setInterval(() => {
+      countdown--;
+      if (countdown > 0) {
+        statusEl.textContent = `Tilaklar ${countdown} soniyadan so‘ng yozila boshlaydi...`;
       } else {
-        animId = null;
+        clearInterval(countInterval);
+        statusEl.textContent = "Sokin tilaklar yozilmoqda";
+        startTypingWish(wishes[wishIndex]);
       }
+    }, 1000);
+
+    function startTypingWish(text) {
+      clearTimeout(typeTimer);
+      clearTimeout(nextWishTimer);
+      wishEl.textContent = "";
+      charIndex = 0;
+
+      function typeStep() {
+        if (charIndex < text.length) {
+          wishEl.textContent += text.charAt(charIndex);
+          charIndex++;
+          typeTimer = setTimeout(typeStep, 55);
+        } else {
+          // Tilak tugagach 3.5 soniya kutib keyingisiga o‘tadi
+          nextWishTimer = setTimeout(() => {
+            wishIndex = (wishIndex + 1) % wishes.length;
+            startTypingWish(wishes[wishIndex]);
+          }, 3500);
+        }
+      }
+
+      typeStep();
     }
 
-    function playChime() {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const audio = new AudioCtx();
-      const notes = [523.25, 523.25, 587.33, 523.25, 698.46, 659.25];
-      notes.forEach((freq, idx) => {
-        const osc = audio.createOscillator();
-        const gain = audio.createGain();
-        osc.type = "triangle";
-        osc.frequency.value = freq;
-        const start = audio.currentTime + idx * 0.16;
-        gain.gain.setValueAtTime(0.08, start);
-        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.15);
-        osc.connect(gain);
-        gain.connect(audio.destination);
-        osc.start(start);
-        osc.stop(start + 0.16);
+    function nextWishNow() {
+      clearInterval(countInterval);
+      statusEl.textContent = "Sokin tilaklar yozilmoqda";
+      wishIndex = (wishIndex + 1) % wishes.length;
+      startTypingWish(wishes[wishIndex]);
+    }
+
+    // Sokin ambient musiqa (Web Audio API — tashqi faylsiz ishlaydi)
+    let audioCtx = null;
+    let musicInterval = null;
+    let isPlaying = false;
+
+    // F major 7 / D minor 9 / Bb major 7 / C6 yumshoq akkord notalari (Hz)
+    const chords = [
+      [174.61, 220.00, 261.63, 329.63], // Fmaj7
+      [146.83, 220.00, 261.63, 329.63], // Dm9
+      [116.54, 174.61, 220.00, 293.66], // Bbmaj7
+      [130.81, 196.00, 220.00, 261.63]  // C6
+    ];
+    let chordIdx = 0;
+
+    function playSoftChord(freqs) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      freqs.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = i % 2 === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(680, now);
+
+        // Sekin kirish va sekin so‘nish (qalbni erituvchi yumshoq pad)
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.035, now + 1.4);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 5.2);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 5.4);
       });
     }
 
-    function toggleFlame(forceOff = false) {
-      if (forceOff) {
-        flame.classList.add("off");
+    function toggleMusic() {
+      if (!isPlaying) {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        isPlaying = true;
+        musicBtn.textContent = "🔇 Musiqani to‘xtatish";
+
+        playSoftChord(chords[chordIdx]);
+        musicInterval = setInterval(() => {
+          chordIdx = (chordIdx + 1) % chords.length;
+          playSoftChord(chords[chordIdx]);
+        }, 4200);
       } else {
-        flame.classList.toggle("off");
+        isPlaying = false;
+        musicBtn.textContent = "🎵 Sokin musiqani yoqish";
+        clearInterval(musicInterval);
       }
     }
-
-    document.getElementById("btnCelebrate").addEventListener("click", () => {
-      toggleFlame(false);
-      launchConfetti(150);
-      playChime();
-      statusMsg.textContent = "Bayram kayfiyati yoqildi!";
-    });
-
-    document.getElementById("btnBlow").addEventListener("click", () => {
-      toggleFlame(true);
-      launchConfetti(90);
-      statusMsg.textContent = "Tilagingiz amalga oshsin! Sham o‘chirildi.";
-    });
-
-    document.getElementById("btnFlame").addEventListener("click", () => {
-      toggleFlame(false);
-    });
-
-    document.getElementById("flame").addEventListener("click", () => {
-      toggleFlame(true);
-      launchConfetti(60);
-    });
-
-    document.getElementById("btnCopy").addEventListener("click", async () => {
-      const text = `${outBadge.textContent}\n${outTitle.textContent}\n\n${outWish.textContent}`;
-      try {
-        await navigator.clipboard.writeText(text);
-        statusMsg.textContent = "Tabrik matni buferga nusxalandi!";
-      } catch {
-        statusMsg.textContent = "Nusxalash uchun matnni qo‘lda tanlang.";
-      }
-    });
-
-    launchConfetti(70);
   </script>
 </body>
 </html>
